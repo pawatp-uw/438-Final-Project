@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules
+dist
+dist-ssr
+
+# Local environment files hold your Firebase and Twelve Data keys. Never commit them.
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Firebase CLI cache and emulator logs
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+
+# Editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+*.swp
+
+# Claude Code local settings
+.claude/
