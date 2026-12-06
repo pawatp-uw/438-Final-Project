@@ -190,8 +190,11 @@ select {
   grid-template-columns: repeat(3, 1fr);
 }
 
+/* min-width: 0 lets a panel inside a grid shrink to fit the screen. Without it, a wide
+   table stretches the panel (and the whole page) instead of scrolling inside .table-wrap */
 .stat-card,
 .panel {
+  min-width: 0;
   background: #ffffff;
   border: 1px solid #e2e5ea;
   border-radius: 10px;
@@ -265,6 +268,7 @@ select {
 /* Tables (holdings, transaction history) */
 .table-wrap {
   overflow-x: auto; /* on small screens, wide tables scroll sideways instead of overflowing */
+  position: relative; /* keeps the .visually-hidden text inside the table, not off the page */
 }
 
 .data-table {
@@ -352,4 +356,29 @@ button:disabled {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Holdings header: title on the left, "Prices as of" and Refresh on the right */
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.panel-header h2 {
+  margin: 0;
+}
+
+.price-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.small-button {
+  padding: 4px 10px;
+  font-size: 0.85rem;
 }

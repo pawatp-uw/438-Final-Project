@@ -33,8 +33,10 @@ virtual cash to practice buying and selling U.S. stocks at real market prices.
 - **Automatic deposits (real portfolio only):** if you log a purchase without logging the deposit that
   paid for it, the missing cash is counted as a deposit, so your gain isn't inflated or negative.
   In the simulator, a trade without enough cash is rejected instead.
-- **Prices:** holdings are valued at the latest market price, or at the last trade price if no live price
-  is available.
+- **Prices:** holdings are valued at the latest market price from Twelve Data, or at the last trade price
+  if no live price is available (marked with `*`). All stocks are fetched in one request and reused for
+  5 minutes to stay within the free plan (8 requests/minute, 800/day). See
+  [`src/lib/prices.js`](src/lib/prices.js).
 
 The calculation lives in [`src/lib/portfolio.js`](src/lib/portfolio.js) and is shared by the real
 portfolio and the simulator. Hand-worked examples are in
@@ -66,7 +68,7 @@ their own transactions.
 |---|---|---|
 | 1. Setup | Done | Vite + React app, routing, Firebase auth, nav bar, page shells |
 | 2. Engine and real portfolio | Done | Transaction entry and list, gain calculations, stat cards, holdings |
-| 3. Live prices | | Twelve Data quotes, caching, "prices as of" label |
+| 3. Live prices | Done | Twelve Data quotes, caching, "prices as of" label |
 | 4. Simulator | | $10,000 virtual portfolio, buy/sell with validation, trade history |
 | 5. Charts | | Allocation donut, realized vs. unrealized chart |
 | 6. Polish and ship | | Responsive layout, empty/error states, deploy |

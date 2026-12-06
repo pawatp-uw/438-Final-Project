@@ -8,6 +8,7 @@ import HoldingsTable from "../components/HoldingsTable";
 import TransactionForm from "../components/TransactionForm";
 import TransactionList from "../components/TransactionList";
 import { computePortfolio } from "../lib/portfolio";
+import { getPrices } from "../lib/prices";
 import { formatGain, formatMoney, gainClass } from "../lib/format";
 
 // The user's real portfolio.
@@ -22,7 +23,17 @@ function Portfolio() {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  // Live prices from Twelve Data, e.g. { AAPL: 190.52 }, and when they were fetched
+  const [prices, setPrices] = useState({});
+  const [pricesAsOf, setPricesAsOf] = useState(null);
+  const [priceError, setPriceError] = useState("");
+  const [loadingPrices, setLoadingPrices] = useState(false);
   const navigate = useNavigate();
+
+  // The stocks the user owns right now. Joined into one string ("AAPL,MSFT") so
+  // Effect 3 below only runs again when this list actually changes.
+  const heldSymbols = computePortfolio(transactions).holdings.map((holding) => holding.symbol);
+  const heldSymbolsKey = heldSymbols.join(",");
 
   // Effect 1: keep track of who is logged in. Logged-out visitors go to /login.
   useEffect(() => {
@@ -61,6 +72,32 @@ function Portfolio() {
       getTransactionsFromDb();
     }
   }, [user]);
+
+  // Fetches live prices for every stock the user owns.
+  // forceRefresh = true skips the 5-minute cache (the "Refresh prices" button).
+  async function loadPrices(forceRefresh) {
+    setLoadingPrices(true);
+    setPriceError("");
+    try {
+      const result = await getPrices(heldSymbols, forceRefresh);
+      setPrices(result.prices);
+      setPricesAsOf(new Date(result.fetchedAt));
+      if (result.missing.length > 0) {
+        setPriceError(`No live price found for ${result.missing.join(", ")}.`);
+      }
+    } catch (error) {
+      console.error("Error loading prices:", error);
+      setPriceError(error.message);
+    }
+    setLoadingPrices(false);
+  }
+
+  // Effect 3: get live prices whenever the list of stocks owned changes
+  useEffect(() => {
+    if (heldSymbols.length > 0) {
+      loadPrices(false);
+    }
+  }, [heldSymbolsKey]);
 
   // Called by TransactionForm. Returns an error message, or "" if it was saved.
   async function addTransaction(tx) {
@@ -115,9 +152,18 @@ function Portfolio() {
     return <p className="status">Loading your transactions...</p>;
   }
 
-  // Work out every number on the page from the transactions.
-  // No live prices yet, so each stock is valued at the last price it was traded at.
-  const portfolio = computePortfolio(transactions, {});
+  // Work out every number on the page from the transactions and live prices.
+  // A stock with no live price is valued at the last price it was traded at.
+  const portfolio = computePortfolio(transactions, prices);
+
+  // The text next to the Refresh button, e.g. "Prices as of 3:42 PM"
+  let priceLabel = "";
+  if (loadingPrices) {
+    priceLabel = "Getting prices...";
+  } else if (pricesAsOf) {
+    const time = pricesAsOf.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    priceLabel = "Prices as of " + time;
+  }
 
   return (
     <main>
@@ -171,7 +217,23 @@ function Portfolio() {
 
       <section className="panel-grid">
         <div className="panel">
-          <h2>Holdings</h2>
+          <div className="panel-header">
+            <h2>Holdings</h2>
+            {heldSymbols.length > 0 ? (
+              <div className="price-status">
+                <span className="small muted">{priceLabel}</span>
+                <button
+                  type="button"
+                  className="button secondary small-button"
+                  onClick={() => loadPrices(true)}
+                  disabled={loadingPrices}
+                >
+                  Refresh prices
+                </button>
+              </div>
+            ) : null}
+          </div>
+          {priceError ? <p className="error small">{priceError}</p> : null}
           <HoldingsTable holdings={portfolio.holdings} />
         </div>
         <div className="panel">

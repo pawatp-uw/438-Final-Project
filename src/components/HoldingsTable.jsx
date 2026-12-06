@@ -52,7 +52,7 @@ function HoldingsTable({ holdings }) {
         </table>
       </div>
       {usesLastTrade ? (
-        <p className="small muted">* Last price you traded at. Live prices are coming soon.</p>
+        <p className="small muted">* No live price, so this is the last price you traded at.</p>
       ) : null}
     </>
   );
