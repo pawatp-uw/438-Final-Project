@@ -1,17 +1,7 @@
 :root {
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --border: #e2e5ea;
-  --text: #1b1f24;
-  --muted: #5f6b7a;
-  --accent: #1f6f5c;
-  --accent-hover: #185a4a;
-  --gain: #1a7f37;
-  --loss: #cf222e;
-  --radius: 10px;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: var(--text);
-  background: var(--bg);
+  color: #1b1f24;
+  background: #f6f7f9;
   line-height: 1.5;
 }
 
@@ -40,7 +30,7 @@ h2 {
 }
 
 a {
-  color: var(--accent);
+  color: #1f6f5c;
 }
 
 /* Nav bar */
@@ -50,15 +40,15 @@ a {
   justify-content: space-between;
   gap: 16px;
   padding: 12px 20px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: #ffffff;
+  border-bottom: 1px solid #e2e5ea;
   flex-wrap: wrap;
 }
 
 .logo {
   font-weight: 700;
   font-size: 1.25rem;
-  color: var(--accent);
+  color: #1f6f5c;
   text-decoration: none;
 }
 
@@ -71,16 +61,16 @@ a {
 .navbar nav a {
   padding: 6px 12px;
   border-radius: 6px;
-  color: var(--text);
+  color: #1b1f24;
   text-decoration: none;
 }
 
 .navbar nav a:hover {
-  background: var(--bg);
+  background: #f6f7f9;
 }
 
 .navbar nav a.active {
-  background: var(--accent);
+  background: #1f6f5c;
   color: #fff;
 }
 
@@ -89,9 +79,9 @@ button,
 .button {
   display: inline-block;
   padding: 8px 16px;
-  border: 1px solid var(--accent);
+  border: 1px solid #1f6f5c;
   border-radius: 6px;
-  background: var(--accent);
+  background: #1f6f5c;
   color: #fff;
   font: inherit;
   text-decoration: none;
@@ -100,12 +90,12 @@ button,
 
 button:hover,
 .button:hover {
-  background: var(--accent-hover);
+  background: #185a4a;
 }
 
 .button.secondary {
   background: transparent;
-  color: var(--accent);
+  color: #1f6f5c;
 }
 
 .button-row {
@@ -117,7 +107,7 @@ button:hover,
 input,
 select {
   padding: 8px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid #e2e5ea;
   border-radius: 6px;
   font: inherit;
 }
@@ -138,12 +128,12 @@ select {
 }
 
 .error {
-  color: var(--loss);
+  color: #cf222e;
 }
 
 .muted,
 .status {
-  color: var(--muted);
+  color: #5f6b7a;
 }
 
 .status {
@@ -163,7 +153,7 @@ select {
 
 .home p {
   font-size: 1.1rem;
-  color: var(--muted);
+  color: #5f6b7a;
 }
 
 /* Dashboard layout */
@@ -184,7 +174,7 @@ select {
   padding: 4px 10px;
   border-radius: 999px;
   background: #e6f2ef;
-  color: var(--accent);
+  color: #1f6f5c;
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -202,15 +192,15 @@ select {
 
 .stat-card,
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: #ffffff;
+  border: 1px solid #e2e5ea;
+  border-radius: 10px;
   padding: 16px;
 }
 
 .stat-label {
   margin: 0;
-  color: var(--muted);
+  color: #5f6b7a;
   font-size: 0.9rem;
 }
 
@@ -241,4 +231,125 @@ select {
   .stat-grid.three {
     grid-template-columns: 1fr;
   }
+}
+
+/* Gain / loss colors (use gainClass() from src/lib/format.js) */
+.gain {
+  color: #1a7f37;
+}
+
+.loss {
+  color: #cf222e;
+}
+
+/* Small text */
+.small {
+  font-size: 0.85rem;
+}
+
+.stat-detail {
+  margin: 4px 0 0;
+  color: #5f6b7a;
+  font-size: 0.8rem;
+}
+
+.note {
+  margin: 0 0 16px;
+}
+
+/* Panels stacked below the panel grid get a gap above them */
+.panel-grid + .panel {
+  margin-top: 16px;
+}
+
+/* Tables (holdings, transaction history) */
+.table-wrap {
+  overflow-x: auto; /* on small screens, wide tables scroll sideways instead of overflowing */
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e5ea;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.data-table thead th {
+  color: #5f6b7a;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.data-table .number {
+  text-align: right;
+}
+
+.data-table tr.has-issue td {
+  background: #fff5f5;
+}
+
+/* A transaction that isn't counted: cross out its amount */
+.data-table tr.has-issue .cash {
+  color: #5f6b7a;
+  text-decoration: line-through;
+}
+
+.issue {
+  margin: 4px 0 0;
+  color: #cf222e;
+  font-size: 0.85rem;
+  white-space: normal;
+}
+
+/* A button that looks like a link (Delete) */
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #cf222e;
+  text-decoration: underline;
+}
+
+.link-button:hover {
+  background: none;
+  color: #a40e26;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Add-a-transaction form */
+.tx-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tx-form label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tx-form button {
+  margin-top: 10px;
+}
+
+/* Hidden on screen but still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

@@ -29,14 +29,43 @@ virtual cash to practice buying and selling U.S. stocks at real market prices.
 - **Realized gain:** (sale price − average cost) × shares sold, plus dividends, minus fees.
 - **Unrealized gain:** (current price − average cost) × shares still held.
 - **Total gain:** current portfolio value − net deposits (deposits − withdrawals), so withdrawing cash
-  doesn't erase past profit.
+  doesn't erase past profit. This always equals realized gain + unrealized gain.
+- **Automatic deposits (real portfolio only):** if you log a purchase without logging the deposit that
+  paid for it, the missing cash is counted as a deposit, so your gain isn't inflated or negative.
+  In the simulator, a trade without enough cash is rejected instead.
+- **Prices:** holdings are valued at the latest market price, or at the last trade price if no live price
+  is available.
+
+The calculation lives in [`src/lib/portfolio.js`](src/lib/portfolio.js) and is shared by the real
+portfolio and the simulator. Hand-worked examples are in
+[`src/lib/portfolio.test.js`](src/lib/portfolio.test.js). Run them with `npm test`.
+
+## Data stored in Firestore
+
+Only transactions are stored. Every number on the dashboard is calculated from them.
+
+Collection `transactions`, one document per transaction:
+
+| Field | Example | Notes |
+|---|---|---|
+| `userId` | `"abc123"` | Owner's Firebase Auth uid |
+| `portfolio` | `"real"` | `"real"` or `"sim"` (simulator) |
+| `type` | `"buy"` | `buy`, `sell`, `deposit`, `withdraw`, `dividend`, `fee` |
+| `date` | `"2026-01-15"` | |
+| `symbol` | `"AAPL"` | Buy, sell, and (optionally) dividend |
+| `shares`, `price` | `10`, `150.25` | Buy and sell |
+| `amount` | `1000` | Deposit, withdraw, dividend, fee |
+| `createdAt` | `1796500000000` | Milliseconds; orders transactions on the same date |
+
+Security rules are in [`firestore.rules`](firestore.rules): each user can only read and change
+their own transactions.
 
 ## Development plan
 
 | Phase | Status | Scope |
 |---|---|---|
 | 1. Setup | Done | Vite + React app, routing, Firebase auth, nav bar, page shells |
-| 2. Engine and real portfolio | | Transaction entry and list, gain calculations, stat cards, holdings |
+| 2. Engine and real portfolio | Done | Transaction entry and list, gain calculations, stat cards, holdings |
 | 3. Live prices | | Twelve Data quotes, caching, "prices as of" label |
 | 4. Simulator | | $10,000 virtual portfolio, buy/sell with validation, trade history |
 | 5. Charts | | Allocation donut, realized vs. unrealized chart |

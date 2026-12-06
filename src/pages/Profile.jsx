@@ -1,13 +1,34 @@
-import { signOut } from "firebase/auth";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "../firebase";
-import { useAuth } from "../AuthContext";
 
 function Profile() {
-  const { user } = useAuth();
+  // The logged-in user, or null if nobody is logged in (or we don't know yet)
+  const [user, setUser] = useState(null);
+  const navigate = useNavigate();
+
+  // Keep track of who is logged in. Logged-out visitors go to /login.
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        setUser(user);
+      } else {
+        setUser(null);
+        navigate("/login");
+      }
+    });
+    // Stop listening when this page disappears from the screen
+    return unsubscribe;
+  }, []);
 
   function logOutUser() {
-    // RequireAuth sends the user to /login once Firebase reports the log out
+    // No navigate() needed: onAuthStateChanged fires after log out and sends us to /login
     signOut(auth).catch((error) => console.error("Error logging out", error));
+  }
+
+  if (user === null) {
+    return <p className="status">Checking your account...</p>;
   }
 
   return (

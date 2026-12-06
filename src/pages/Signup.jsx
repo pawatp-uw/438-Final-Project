@@ -1,11 +1,9 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../firebase";
-import { useAuth } from "../AuthContext";
 
 function Signup() {
-  const { user } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState(null);
@@ -22,10 +20,6 @@ function Signup() {
       console.error(error.code, error.message);
       setErrorMessage(error.message);
     }
-  }
-
-  if (user) {
-    return <Navigate to="/portfolio" replace />;
   }
 
   return (

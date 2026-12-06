@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Firestore security rules for TrueGain (same pattern as in-class Day 16).
+// Paste these into Firebase console -> Firestore Database -> Rules -> Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /transactions/{transactionId} {
+      // You can only create a transaction that has your own user id on it
+      allow create: if request.auth != null
+                    && request.resource.data.userId == request.auth.uid;
+      // You can only read, change or delete your own transactions
+      allow read, update, delete: if request.auth != null
+                                  && resource.data.userId == request.auth.uid;
+    }
+  }
+}

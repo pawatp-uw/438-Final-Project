@@ -1,8 +1,18 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { useAuth } from "../AuthContext";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "../firebase";
 
 function NavBar() {
-  const { user } = useAuth();
+  // The logged-in user, or null. Decides which links to show.
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setUser(user);
+    });
+    return unsubscribe;
+  }, []);
 
   return (
     <header className="navbar">

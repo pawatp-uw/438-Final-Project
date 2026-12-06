@@ -19,6 +19,15 @@ Paste transcript here.
 
 For each piece of AI output you used, describe what you changed and why, and how you tested it.
 
-- AI output: Phase 1 scaffold (routing, Firebase auth with `AuthContext` and `RequireAuth`, nav bar, page shells)
+- AI output: Phase 1 scaffold (routing, Firebase auth login checks in the same pattern as in-class 15, nav bar, page shells)
+  - What I changed:
+  - How I tested it:
+
+- AI output: Calculation engine (`src/lib/portfolio.js`, `src/lib/format.js`) and its tests
+  - What I changed:
+  - How I tested it:
+
+- AI output: Transactions and dashboard (add-transaction form, transaction history with delete,
+  holdings table, stat cards, Firestore save/load in the same pattern as in-class 15, security rules)
   - What I changed:
   - How I tested it:

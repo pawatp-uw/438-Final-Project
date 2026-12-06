@@ -1,14 +1,6 @@
-import { Link, Navigate } from "react-router-dom";
-import { useAuth } from "../AuthContext";
+import { Link } from "react-router-dom";
 
 function Home() {
-  const { user, loading } = useAuth();
-
-  // Logged-in users go straight to their dashboard
-  if (!loading && user) {
-    return <Navigate to="/portfolio" replace />;
-  }
-
   return (
     <main className="home">
       <h1>See your whole investing story.</h1>
