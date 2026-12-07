@@ -28,6 +28,13 @@ function Portfolio() {
   const [pricesAsOf, setPricesAsOf] = useState(null);
   const [priceError, setPriceError] = useState("");
   const [loadingPrices, setLoadingPrices] = useState(false);
+  // The free plan only allows 8 stocks a minute, so with more stocks the prices arrive
+  // in rounds. waitingCount = how many stocks are still waiting for their price.
+  const [waitingCount, setWaitingCount] = useState(0);
+  // Goes up by 1 to start the next round (see Effect 3)
+  const [priceRound, setPriceRound] = useState(0);
+  // When "Refresh prices" was last clicked (0 = never). Prices older than this are refetched.
+  const [refreshedAt, setRefreshedAt] = useState(0);
   const navigate = useNavigate();
 
   // The stocks the user owns right now. Joined into one string ("AAPL,MSFT") so
@@ -73,31 +80,50 @@ function Portfolio() {
     }
   }, [user]);
 
-  // Fetches live prices for every stock the user owns.
-  // forceRefresh = true skips the 5-minute cache (the "Refresh prices" button).
-  async function loadPrices(forceRefresh) {
-    setLoadingPrices(true);
-    setPriceError("");
-    try {
-      const result = await getPrices(heldSymbols, forceRefresh);
-      setPrices(result.prices);
-      setPricesAsOf(new Date(result.fetchedAt));
-      if (result.missing.length > 0) {
-        setPriceError(`No live price found for ${result.missing.join(", ")}.`);
-      }
-    } catch (error) {
-      console.error("Error loading prices:", error);
-      setPriceError(error.message);
-    }
-    setLoadingPrices(false);
-  }
-
-  // Effect 3: get live prices whenever the list of stocks owned changes
+  // Effect 3: get live prices for every stock the user owns. Runs again when the list
+  // of stocks changes, when "Refresh prices" is clicked, and for each new round.
   useEffect(() => {
-    if (heldSymbols.length > 0) {
-      loadPrices(false);
+    // Set to true if this effect is cleaned up (e.g. the user leaves the page) while
+    // we're still waiting, so we don't update the page or start another round.
+    let cancelled = false;
+    let timer = null;
+
+    async function loadPrices() {
+      setLoadingPrices(true);
+      setPriceError("");
+      try {
+        const result = await getPrices(heldSymbols, refreshedAt);
+        if (cancelled) return;
+        setPrices(result.prices);
+        setPricesAsOf(new Date(result.fetchedAt));
+        setWaitingCount(result.waiting.length);
+        if (result.missing.length > 0) {
+          setPriceError(`No live price found for ${result.missing.join(", ")}.`);
+        }
+        // Some stocks didn't fit in this minute's limit: start the next round once
+        // the limit resets. setTimeout runs a function after a delay (in milliseconds).
+        if (result.waiting.length > 0) {
+          timer = setTimeout(() => setPriceRound(priceRound + 1), result.waitTime);
+        }
+      } catch (error) {
+        if (cancelled) return;
+        console.error("Error loading prices:", error);
+        setPriceError(error.message);
+        setWaitingCount(0);
+      }
+      setLoadingPrices(false);
     }
-  }, [heldSymbolsKey]);
+
+    if (heldSymbols.length > 0) {
+      loadPrices();
+    }
+
+    // Cleanup: stop the timer if the page goes away or this effect runs again
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [heldSymbolsKey, refreshedAt, priceRound]);
 
   // Called by TransactionForm. Returns an error message, or "" if it was saved.
   async function addTransaction(tx) {
@@ -160,6 +186,9 @@ function Portfolio() {
   let priceLabel = "";
   if (loadingPrices) {
     priceLabel = "Getting prices...";
+  } else if (waitingCount > 0) {
+    // Free plan limit: the rest come in the next minute
+    priceLabel = `Getting ${waitingCount} more price${waitingCount === 1 ? "" : "s"} in about a minute...`;
   } else if (pricesAsOf) {
     const time = pricesAsOf.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
     priceLabel = "Prices as of " + time;
@@ -225,8 +254,8 @@ function Portfolio() {
                 <button
                   type="button"
                   className="button secondary small-button"
-                  onClick={() => loadPrices(true)}
-                  disabled={loadingPrices}
+                  onClick={() => setRefreshedAt(Date.now())}
+                  disabled={loadingPrices || waitingCount > 0}
                 >
                   Refresh prices
                 </button>

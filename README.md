@@ -34,8 +34,9 @@ virtual cash to practice buying and selling U.S. stocks at real market prices.
   paid for it, the missing cash is counted as a deposit, so your gain isn't inflated or negative.
   In the simulator, a trade without enough cash is rejected instead.
 - **Prices:** holdings are valued at the latest market price from Twelve Data, or at the last trade price
-  if no live price is available (marked with `*`). All stocks are fetched in one request and reused for
-  5 minutes to stay within the free plan (8 requests/minute, 800/day). See
+  if no live price is available (marked with `*`). The free plan allows 8 stocks per minute and 800 per
+  day, so prices are fetched up to 8 stocks per request and reused for 5 minutes. With more than 8
+  stocks, the rest load in later rounds, about a minute apart (17 stocks take about 2 minutes). See
   [`src/lib/prices.js`](src/lib/prices.js).
 
 The calculation lives in [`src/lib/portfolio.js`](src/lib/portfolio.js) and is shared by the real
