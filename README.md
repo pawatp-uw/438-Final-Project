@@ -115,6 +115,21 @@ their own transactions.
 | 5. Charts | Done | Allocation donut and gain-by-stock bar chart (Recharts), on both pages |
 | 6. Polish and ship | | Responsive layout, empty/error states, deploy |
 
+## Deploy
+
+The app is hosted on Firebase Hosting, in its own Firebase project (separate from the
+1.4 notes app). `firebase.json` and `.firebaserc` are the same files `firebase init hosting`
+makes: the site is served from `dist`, and every address is sent to `index.html` so
+React Router can show the right page (a single-page app).
+
+```bash
+npm run build
+firebase deploy --only hosting,firestore:rules
+```
+
+`npm run build` reads the keys from `.env.local`, so build on a computer that has it.
+The deploy also publishes `firestore.rules`, so the live database uses the rules in this repo.
+
 ## AI use
 
 See [ai-use.md](ai-use.md).
