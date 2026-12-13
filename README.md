@@ -4,8 +4,8 @@ HCDE 438 final project by Pawat (Palm) Punnaket.
 
 TrueGain is a responsive web app that brings realized gains, unrealized gains, and cash
 movements (deposits, withdrawals, dividends, fees) into one dashboard, so you can see your
-complete investing results across platforms. A separate simulator gives you $10,000 in
-virtual cash to practice buying and selling U.S. stocks at real market prices.
+complete investing results across platforms. A separate simulator gives you virtual cash
+(any amount you choose) to practice buying and selling U.S. stocks at real market prices.
 
 ## Tech stack
 
@@ -43,6 +43,47 @@ The calculation lives in [`src/lib/portfolio.js`](src/lib/portfolio.js) and is s
 portfolio and the simulator. Hand-worked examples are in
 [`src/lib/portfolio.test.js`](src/lib/portfolio.test.js). Run them with `npm test`.
 
+## Simulator
+
+The simulator is the same page as My Portfolio ([`src/pages/PortfolioPage.jsx`](src/pages/PortfolioPage.jsx),
+shown with `type="sim"` instead of `type="real"`), with the same stat cards, charts, holdings, and
+math. The difference is that it's practice with virtual money, so it follows the rules of trading
+at a real broker today:
+
+| | My Portfolio (a record of what you did) | Simulator (practice now) |
+|---|---|---|
+| Price of a trade | You type what you paid | The live price only |
+| Date | Any past date | Today |
+| Not enough cash | Counted as a deposit | Rejected |
+| Transaction types | Buy, sell, deposit, withdraw, dividend, fee | Buy, sell, deposit, withdraw |
+| Fixing mistakes | Delete any transaction | Reset everything |
+
+Why: practice is only useful if it's realistic. If you could type any price or date, you could
+"buy" a stock at a price it never had and see a gain you could never really make. The simulator's
+start screen explains this, with a list of what you can and can't do
+([`src/components/SimulatorGuide.jsx`](src/components/SimulatorGuide.jsx)).
+
+- You start by choosing an amount of virtual cash, and can add or withdraw cash at any time.
+  Cash is saved as `deposit` and `withdraw` transactions, like in the real portfolio.
+- To trade, type a ticker and click **Get price**, then buy or sell at that price. A price older
+  than 5 minutes has to be looked up again.
+- Everything is saved with `portfolio: "sim"`, so it never mixes with the real portfolio.
+  **Reset simulator** deletes it all, so you can start again.
+
+## Charts
+
+Both the portfolio and the simulator show two charts, drawn with Recharts. The data for them is
+prepared in [`src/lib/charts.js`](src/lib/charts.js), with tests in
+[`src/lib/charts.test.js`](src/lib/charts.test.js).
+
+- **Allocation (donut):** how the portfolio's value is split between each stock and cash. Up to 7
+  stocks get their own slice; any more are grouped into "Other". The list next to the donut shows
+  the same percentages and amounts as text.
+- **Gain by stock (bars):** realized + unrealized gain for each stock, including stocks you've sold
+  completely. Gains are blue bars to the right of $0 and losses are red bars to the left, each
+  labeled with its amount. (Blue and red instead of green and red, because green and red are hard
+  to tell apart for colorblind viewers.) Fees aren't tied to one stock, so they're left out.
+
 ## Data stored in Firestore
 
 Only transactions are stored. Every number on the dashboard is calculated from them.
@@ -70,8 +111,8 @@ their own transactions.
 | 1. Setup | Done | Vite + React app, routing, Firebase auth, nav bar, page shells |
 | 2. Engine and real portfolio | Done | Transaction entry and list, gain calculations, stat cards, holdings |
 | 3. Live prices | Done | Twelve Data quotes, caching, "prices as of" label |
-| 4. Simulator | | $10,000 virtual portfolio, buy/sell with validation, trade history |
-| 5. Charts | | Allocation donut, realized vs. unrealized chart |
+| 4. Simulator | Done | Same page as the real portfolio with stricter rules: live-price trades, add/withdraw virtual cash, reset, how-it-works guide |
+| 5. Charts | Done | Allocation donut and gain-by-stock bar chart (Recharts), on both pages |
 | 6. Polish and ship | | Responsive layout, empty/error states, deploy |
 
 ## AI use

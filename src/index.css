@@ -1,8 +1,15 @@
 :root {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Inter loads from Google Fonts in index.html. If it can't load, the browser uses the next font. */
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: #1b1f24;
   background: #f6f7f9;
   line-height: 1.5;
+
+  /* The accent color for buttons, links, badges and the Value card. CSS variables let
+     the simulator switch the whole page to purple in one place (see .sim-page below). */
+  --accent: #1f6f5c;
+  --accent-dark: #185a4a;
+  --accent-soft: #e6f2ef;
 }
 
 * {
@@ -11,6 +18,19 @@
 
 body {
   margin: 0;
+}
+
+/* Page layout: nav at the top, footer at the bottom, the page in between.
+   flex: 1 on <main> pushes the footer down even when a page is short. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+#root > main {
+  flex: 1;
+  width: 100%;
 }
 
 main {
@@ -30,7 +50,7 @@ h2 {
 }
 
 a {
-  color: #1f6f5c;
+  color: var(--accent);
 }
 
 /* Nav bar */
@@ -63,6 +83,7 @@ a {
   border-radius: 6px;
   color: #1b1f24;
   text-decoration: none;
+  transition: background-color 0.15s;
 }
 
 .navbar nav a:hover {
@@ -74,28 +95,55 @@ a {
   color: #fff;
 }
 
+/* The Simulator tab is purple when active, matching the simulator page (.sim-page) */
+.navbar nav a.sim-link.active {
+  background: #6639ba;
+}
+
 /* Buttons and forms */
 button,
 .button {
   display: inline-block;
   padding: 8px 16px;
-  border: 1px solid #1f6f5c;
+  border: 1px solid var(--accent);
   border-radius: 6px;
-  background: #1f6f5c;
+  background: var(--accent);
   color: #fff;
   font: inherit;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 0.15s, transform 0.1s;
+}
+
+/* A tiny "press" when a button is clicked */
+button:active:not(:disabled),
+.button:active {
+  transform: translateY(1px);
+}
+
+/* A clear outline for keyboard users (Tab key), on every link, button and field.
+   :focus-visible only shows it for the keyboard, not for mouse clicks. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 button:hover,
 .button:hover {
-  background: #185a4a;
+  background: var(--accent-dark);
 }
 
 .button.secondary {
   background: transparent;
-  color: #1f6f5c;
+  color: var(--accent);
+}
+
+.button.secondary:hover {
+  background: var(--accent-soft);
 }
 
 .button-row {
@@ -112,8 +160,38 @@ select {
   font: inherit;
 }
 
+/* Login and signup: a card in the middle of the page */
 .auth-page {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 56px;
+}
+
+.auth-card {
+  width: 100%;
   max-width: 400px;
+  padding: 32px;
+  border: 1px solid #e2e5ea;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.auth-brand {
+  margin: 0 0 16px;
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.auth-card h1 {
+  margin-bottom: 4px;
+  font-size: 1.5rem;
+}
+
+.auth-subtitle {
+  margin: 0 0 20px;
 }
 
 .auth-form {
@@ -123,8 +201,34 @@ select {
   margin-bottom: 16px;
 }
 
+.auth-form label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.auth-form input {
+  margin-bottom: 8px;
+}
+
 .auth-form button {
-  margin-top: 10px;
+  margin-top: 8px;
+  padding: 10px 16px;
+}
+
+.auth-switch {
+  margin: 16px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #e2e5ea;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .auth-page {
+    padding-top: 24px;
+  }
+  .auth-card {
+    padding: 24px 20px;
+  }
 }
 
 .error {
@@ -143,17 +247,92 @@ select {
 
 /* Home */
 .home {
-  max-width: 640px;
-  padding-top: 72px;
+  padding-top: 56px;
+}
+
+/* Headline and buttons on the left, the example dashboard on the right */
+.home-hero {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 48px;
+  align-items: center;
+  margin-bottom: 56px;
 }
 
 .home h1 {
-  font-size: 2.25rem;
+  font-size: 2.5rem;
+  line-height: 1.15;
 }
 
-.home p {
+.home-intro {
+  margin: 0 0 24px;
   font-size: 1.1rem;
   color: #5f6b7a;
+}
+
+.home-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.preview-label {
+  margin: 0;
+  color: #5f6b7a;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.preview-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.feature h2 {
+  margin: 8px 0 6px;
+}
+
+.feature p {
+  margin: 0;
+  color: #5f6b7a;
+}
+
+.feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  font-size: 1.3rem;
+}
+
+@media (max-width: 800px) {
+  .home {
+    padding-top: 32px;
+  }
+  .home-hero,
+  .features {
+    grid-template-columns: 1fr;
+  }
+  .home-hero {
+    gap: 32px;
+    margin-bottom: 32px;
+  }
+  .home h1 {
+    font-size: 2rem;
+  }
 }
 
 /* Dashboard layout */
@@ -173,8 +352,8 @@ select {
 .badge {
   padding: 4px 10px;
   border-radius: 999px;
-  background: #e6f2ef;
-  color: #1f6f5c;
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -211,6 +390,30 @@ select {
   margin: 4px 0 0;
   font-size: 1.5rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A percent next to a gain, e.g. "+$120.00 +12.50%". Same color as the number, smaller. */
+.stat-percent {
+  margin-left: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* The Value card: colored and bigger, so it's the first thing people see */
+.stat-card.hero {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.stat-card.hero .stat-value {
+  font-size: 1.9rem;
+}
+
+.stat-card.hero .stat-label,
+.stat-card.hero .stat-detail {
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .panel-grid {
@@ -292,8 +495,11 @@ select {
   font-weight: 600;
 }
 
+/* tabular-nums gives every digit the same width, so money in a column lines up
+   ($1,450.00 and $200.00 end in the same place) */
 .data-table .number {
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .data-table tr.has-issue td {
@@ -313,17 +519,63 @@ select {
   white-space: normal;
 }
 
-/* A button that looks like a link (Delete) */
-.link-button {
-  padding: 0;
-  border: none;
+/* Delete: gray so it doesn't draw the eye, red when you point at it or tab to it */
+.delete-button {
+  padding: 2px 8px;
+  border: 1px solid transparent;
   background: none;
-  color: #cf222e;
-  text-decoration: underline;
+  color: #5f6b7a;
+  font-size: 0.85rem;
 }
 
-.link-button:hover {
-  background: none;
+.delete-button:hover,
+.delete-button:focus-visible {
+  border-color: #cf222e;
+  background: #fff5f5;
+  color: #cf222e;
+}
+
+/* Light highlight on the row under the mouse, so it's easy to follow across */
+.data-table tbody tr:hover td {
+  background: #f9fafb;
+}
+
+/* Transaction type labels in the history table */
+.pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pill-buy {
+  background: #ddf4ff;
+  color: #0a3069;
+}
+
+.pill-sell {
+  background: #fff1e5;
+  color: #953800;
+}
+
+.pill-deposit {
+  background: #dafbe1;
+  color: #116329;
+}
+
+.pill-withdraw {
+  background: #eaeef2;
+  color: #424a53;
+}
+
+.pill-dividend {
+  background: #fff8c5;
+  color: #7d4e00;
+}
+
+.pill-fee {
+  background: #ffebe9;
   color: #a40e26;
 }
 
@@ -381,4 +633,279 @@ button:disabled {
 .small-button {
   padding: 4px 10px;
   font-size: 0.85rem;
+}
+
+/* Simulator trade form */
+.quote {
+  font-variant-numeric: tabular-nums;
+  margin: 8px 0;
+  font-size: 1.1rem;
+}
+
+.success {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Charts (AllocationChart and GainsChart) */
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 800px) {
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* position: relative keeps the hidden screen-reader table inside the panel */
+.chart-panel {
+  position: relative;
+}
+
+.chart-panel h2 {
+  margin-bottom: 2px;
+}
+
+.chart-panel .chart-subtitle {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+/* Donut on the left, list on the right (stacked on small screens) */
+.allocation {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.donut {
+  flex: 0 0 200px;
+  height: 200px;
+}
+
+.chart-legend {
+  flex: 1 1 180px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid #f0f1f3;
+}
+
+.chart-legend li:last-child {
+  border-bottom: none;
+}
+
+.swatch {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.legend-name {
+  font-weight: 600;
+}
+
+.legend-value {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-tooltip {
+  padding: 8px 10px;
+  border: 1px solid #e2e5ea;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  font-size: 0.9rem;
+}
+
+/* Simulator start form */
+.quick-amounts {
+  gap: 8px;
+  margin: 4px 0;
+}
+
+/* Simulator: the trade and cash panels stacked in the right-hand column */
+.side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* "How the simulator works" */
+.guide h3 {
+  margin: 16px 0 6px;
+  font-size: 1rem;
+}
+
+.guide p {
+  margin: 6px 0;
+}
+
+.guide-lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 24px;
+}
+
+@media (max-width: 600px) {
+  .guide-lists {
+    grid-template-columns: 1fr;
+  }
+}
+
+.can-list,
+.cant-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.can-list li,
+.cant-list li {
+  position: relative;
+  margin-bottom: 6px;
+  padding-left: 22px;
+}
+
+/* A check or a cross before each item. The headings ("You can" / "You can't") say the
+   same thing in words, so the meaning never depends on the icon or its color. */
+.can-list li::before,
+.cant-list li::before {
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+}
+
+.can-list li::before {
+  content: "✓";
+  color: #1a7f37;
+}
+
+.cant-list li::before {
+  content: "✕";
+  color: #cf222e;
+}
+
+/* The fold-out guide on the simulator page */
+.guide-details {
+  margin-bottom: 16px;
+}
+
+.guide-details summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Simulator: purple accent so it never looks like the real portfolio.
+   Changing the variables here recolors every button, badge and the Value card on the page. */
+.sim-page {
+  --accent: #6639ba;
+  --accent-dark: #512a97;
+  --accent-soft: #f1ebfb;
+}
+
+.sim-banner {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid #d8c8f2;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: #3e1f79;
+  font-size: 0.95rem;
+}
+
+/* Loading: gray "skeleton" boxes in the shape of the dashboard (LoadingDashboard.jsx) */
+.skeleton {
+  border-radius: 10px;
+  background: #e8eaee;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-title {
+  width: 220px;
+  height: 34px;
+  margin-bottom: 16px;
+}
+
+.skeleton-card {
+  height: 104px;
+}
+
+.skeleton-panel {
+  height: 280px;
+}
+
+/* Fades the boxes in and out so the page looks busy, not broken */
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Numbers waiting for live prices are faded until the prices arrive */
+.updating {
+  opacity: 0.55;
+  transition: opacity 0.3s;
+}
+
+/* A small spinning circle next to "Getting live prices..." */
+.spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border: 2px solid #c9ced6;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  vertical-align: -1px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Some people turn on "reduce motion" in their computer settings because movement
+   makes them dizzy. For them, the skeleton and spinner stay still. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .spinner {
+    animation: none;
+  }
+}
+
+/* Footer at the bottom of every page */
+.site-footer {
+  padding: 20px;
+  border-top: 1px solid #e2e5ea;
+  background: #ffffff;
+  color: #5f6b7a;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.site-footer p {
+  margin: 0;
 }

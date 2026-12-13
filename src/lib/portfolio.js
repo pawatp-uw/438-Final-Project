@@ -242,9 +242,11 @@ export function computePortfolio(transactions = [], prices = {}, autoDeposit = t
   });
 
   let holdingsValue = 0;
+  let holdingsCost = 0;
   let unrealizedGain = 0;
   for (const holding of holdings) {
     holdingsValue = holdingsValue + holding.marketValue;
+    holdingsCost = holdingsCost + holding.costBasis;
     unrealizedGain = unrealizedGain + holding.unrealizedGain;
   }
 
@@ -258,6 +260,7 @@ export function computePortfolio(transactions = [], prices = {}, autoDeposit = t
   holdings.sort((a, b) => b.marketValue - a.marketValue);
 
   const totalValue = cash + holdingsValue;
+  const totalGain = totalValue - netDeposits;
 
   return {
     cash,
@@ -272,7 +275,38 @@ export function computePortfolio(transactions = [], prices = {}, autoDeposit = t
     fees,
     realizedBySymbol,
     unrealizedGain,
-    totalGain: totalValue - netDeposits,
+    totalGain,
+    // Percentages as fractions (0.2 = 20%). null when there's nothing to divide by,
+    // e.g. no money deposited yet or no stocks owned.
+    totalGainPercent: netDeposits > 0 ? totalGain / netDeposits : null,
+    unrealizedPercent: holdingsCost > 0 ? unrealizedGain / holdingsCost : null,
     issues,
   };
+}
+
+/**
+ * Checks a new transaction before it's saved: does it make sense with the ones already
+ * there? (e.g. you can't sell shares you don't own.) Used by both the real portfolio and
+ * the simulator.
+ *
+ * @returns an error message, or "" if the transaction is OK
+ */
+export function checkNewTransaction(transactions, tx, autoDeposit = true) {
+  const before = computePortfolio(transactions, {}, autoDeposit);
+  // createdAt: Date.now() puts it after any transactions already on the same date
+  const after = computePortfolio(
+    [...transactions, { ...tx, id: "new", createdAt: Date.now() }],
+    {},
+    autoDeposit
+  );
+  const newProblems = after.issues.filter((issue) => issue.id === "new");
+  if (newProblems.length > 0) {
+    return newProblems[0].message;
+  }
+  if (after.issues.length > before.issues.length) {
+    // The new transaction is fine, but it breaks a later one
+    // (e.g. a back-dated sale that means a later sale no longer has enough shares)
+    return "This would cause a problem with a later transaction. Check the dates.";
+  }
+  return "";
 }

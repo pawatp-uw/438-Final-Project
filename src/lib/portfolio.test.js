@@ -2,7 +2,7 @@
 // Each test's comments show the math, so you can check the expected numbers yourself.
 
 import { describe, expect, test } from "vitest";
-import { computePortfolio } from "./portfolio";
+import { checkNewTransaction, computePortfolio } from "./portfolio";
 
 // Short helpers to keep the examples readable
 const deposit = (amount, date, extra = {}) => ({ type: "deposit", amount, date, ...extra });
@@ -300,6 +300,41 @@ describe("prices", () => {
   });
 });
 
+describe("gain percentages", () => {
+  test("total gain % is based on money deposited, unrealized % on what the stocks cost", () => {
+    // Deposit $1,000. Buy 10 AAPL at $50 ($500 cost). Price is now $60.
+    // Unrealized gain: 10 × ($60 − $50) = $100, so 100 / 500 = 20%.
+    // Value: $500 cash + $600 stock = $1,100. Total gain $100 on $1,000 deposited = 10%.
+    const result = computePortfolio(
+      [deposit(1000, "2026-01-01"), buy("AAPL", 10, 50, "2026-01-02")],
+      { AAPL: 60 }
+    );
+    expect(result.unrealizedPercent).toBeCloseTo(0.2);
+    expect(result.totalGainPercent).toBeCloseTo(0.1);
+  });
+
+  test("a loss gives a negative percent", () => {
+    // 10 AAPL bought at $50 is now $40: −$100 on $500 cost = −20%
+    const result = computePortfolio(
+      [deposit(1000, "2026-01-01"), buy("AAPL", 10, 50, "2026-01-02")],
+      { AAPL: 40 }
+    );
+    expect(result.unrealizedPercent).toBeCloseTo(-0.2);
+    expect(result.totalGainPercent).toBeCloseTo(-0.1);
+  });
+
+  test("nothing to divide by gives null instead of a broken number", () => {
+    // No deposits and no stocks: there's no percent to show
+    expect(computePortfolio([]).totalGainPercent).toBe(null);
+    expect(computePortfolio([]).unrealizedPercent).toBe(null);
+
+    // Cash only: total gain % works, but there are no stocks for an unrealized %
+    const cashOnly = computePortfolio([deposit(500, "2026-01-01")]);
+    expect(cashOnly.totalGainPercent).toBe(0);
+    expect(cashOnly.unrealizedPercent).toBe(null);
+  });
+});
+
 test("total gain always equals realized + unrealized", () => {
   // A messy mix of everything, including an automatic deposit and a rejected sell.
   const result = computePortfolio(
@@ -319,4 +354,37 @@ test("total gain always equals realized + unrealized", () => {
   );
   expect(result.issues).toHaveLength(1);
   expect(result.totalGain).toBeCloseTo(result.realizedGain + result.unrealizedGain, 6);
+});
+
+describe("checkNewTransaction (the check before saving)", () => {
+  const start = [deposit(1000, "2026-01-01"), buy("AAPL", 5, 100, "2026-01-02")];
+
+  test("a transaction that makes sense is OK", () => {
+    expect(checkNewTransaction(start, sell("AAPL", 5, 120, "2026-01-03"))).toBe("");
+  });
+
+  test("selling more than you own is rejected", () => {
+    expect(checkNewTransaction(start, sell("AAPL", 6, 120, "2026-01-03"))).toContain(
+      "only 5 owned"
+    );
+  });
+
+  test("a back-dated transaction that breaks a later one is rejected", () => {
+    // Selling all 5 AAPL on Jan 3 is fine. Adding a sale of 3 on Jan 2 (after the buy,
+    // so it's fine on its own) leaves only 2 for the Jan 3 sale.
+    const withSale = [...start, sell("AAPL", 5, 120, "2026-01-03", { id: "later", createdAt: 1 })];
+    expect(checkNewTransaction(withSale, sell("AAPL", 3, 110, "2026-01-02"))).toBe(
+      "This would cause a problem with a later transaction. Check the dates."
+    );
+  });
+
+  test("real portfolio: a buy without enough cash is OK (counted as a deposit)", () => {
+    expect(checkNewTransaction(start, buy("MSFT", 10, 500, "2026-01-03"))).toBe("");
+  });
+
+  test("simulator (autoDeposit = false): a buy without enough cash is rejected", () => {
+    expect(checkNewTransaction(start, buy("MSFT", 10, 500, "2026-01-03"), false)).toBe(
+      "Not enough cash to buy 10 MSFT."
+    );
+  });
 });

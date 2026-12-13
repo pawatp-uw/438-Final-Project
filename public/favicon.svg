@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- TrueGain icon: a green rounded square with a white upward line (a gain) -->
+  <rect width="32" height="32" rx="7" fill="#1f6f5c"/>
+  <polyline points="7,22 13,16 18,19 25,10" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

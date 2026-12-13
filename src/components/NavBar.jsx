@@ -23,7 +23,10 @@ function NavBar() {
         {user ? (
           <>
             <NavLink to="/portfolio">My Portfolio</NavLink>
-            <NavLink to="/simulator">Simulator</NavLink>
+            {/* sim-link makes this tab purple when it's active, to match the simulator page */}
+            <NavLink to="/simulator" className="sim-link">
+              Simulator
+            </NavLink>
             <NavLink to="/profile">Profile</NavLink>
           </>
         ) : (

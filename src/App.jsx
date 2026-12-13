@@ -24,6 +24,15 @@ function App() {
         {/* Catch-all 404 route */}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <footer className="site-footer">
+        <p>
+          TrueGain · HCDE 438 final project · Prices from{" "}
+          <a href="https://twelvedata.com" target="_blank" rel="noreferrer">
+            Twelve Data
+          </a>{" "}
+          · Not financial advice
+        </p>
+      </footer>
     </Router>
   );
 }

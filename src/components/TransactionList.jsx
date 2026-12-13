@@ -31,7 +31,8 @@ function describe(tx) {
 
 // The list of every transaction, newest first, with a Delete button on each.
 //   issues    the issues list from computePortfolio(), so problem rows can be flagged
-//   onDelete  called with a transaction's id when its Delete button is clicked
+//   onDelete  called with a transaction's id when its Delete button is clicked.
+//             Optional: without it there are no Delete buttons (the simulator uses Reset).
 function TransactionList({ transactions, issues, onDelete }) {
   if (transactions.length === 0) {
     return <p className="muted">No transactions yet. Add your first one above.</p>;
@@ -55,9 +56,11 @@ function TransactionList({ transactions, issues, onDelete }) {
             <th scope="col">Type</th>
             <th scope="col">Details</th>
             <th scope="col" className="number">Cash</th>
-            <th scope="col">
-              <span className="visually-hidden">Actions</span>
-            </th>
+            {onDelete ? (
+              <th scope="col">
+                <span className="visually-hidden">Actions</span>
+              </th>
+            ) : null}
           </tr>
         </thead>
         <tbody>
@@ -67,7 +70,11 @@ function TransactionList({ transactions, issues, onDelete }) {
             return (
               <tr key={tx.id} className={issue ? "has-issue" : ""}>
                 <td>{formatDate(tx.date)}</td>
-                <td>{TYPE_LABELS[tx.type]}</td>
+                <td>
+                  {/* A colored label, e.g. "pill pill-buy". The word itself says the type,
+                      so the color is only a quick visual hint. */}
+                  <span className={"pill pill-" + tx.type}>{TYPE_LABELS[tx.type]}</span>
+                </td>
                 <td>
                   {describe(tx)}
                   {issue ? <p className="issue">⚠ Not counted: {issue}</p> : null}
@@ -76,16 +83,18 @@ function TransactionList({ transactions, issues, onDelete }) {
                   {change > 0 ? "+" : ""}
                   {formatMoney(change)}
                 </td>
-                <td className="number">
-                  <button
-                    type="button"
-                    className="link-button"
-                    onClick={() => onDelete(tx.id)}
-                    aria-label={`Delete ${TYPE_LABELS[tx.type]} on ${formatDate(tx.date)}`}
-                  >
-                    Delete
-                  </button>
-                </td>
+                {onDelete ? (
+                  <td className="number">
+                    <button
+                      type="button"
+                      className="delete-button"
+                      onClick={() => onDelete(tx.id)}
+                      aria-label={`Delete ${TYPE_LABELS[tx.type]} on ${formatDate(tx.date)}`}
+                    >
+                      Delete
+                    </button>
+                  </td>
+                ) : null}
               </tr>
             );
           })}
